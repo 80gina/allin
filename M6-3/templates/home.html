@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>영드림스터디카페 예약</h1>
+<p>스터디룸을 고르고 예약한 뒤, 결제해서 확정하거나 취소할 수 있는 서비스입니다.</p>
+<div class="actions">
+  {% if user %}
+    <a class="button" href="/rooms">룸 예약하기</a>
+    <a href="/mypage">내 예약 보기</a>
+  {% else %}
+    <a class="button" href="/login">로그인</a>
+    <span>예약하려면 로그인해 주세요.</span>
+  {% endif %}
+</div>
+{% endblock %}

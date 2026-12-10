@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}예약 {{ r.id }}{% endblock %}
+{% block content %}
+<h1>예약 상세</h1>
+<dl>
+  <dt>상태</dt><dd><span class="status {{ r.status }}">{{ r.status }}</span></dd>
+  <dt>스터디룸</dt><dd><a href="/rooms/{{ r.room_id }}">{{ r.room_name }}</a></dd>
+  <dt>예약자</dt><dd>{{ r.member_name }}</dd>
+  <dt>시작</dt><dd>{{ r.start_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+  <dt>이용 시간</dt><dd>{{ r.hours }}시간</dd>
+  <dt>결제</dt>
+  <dd>{% if r.paid_amount is not none %}{{ "{:,}".format(r.paid_amount) }}원 · {{ r.paid_method }}{% if r.status == "예약취소" %} (취소됨){% endif %}{% else %}결제 전 (요금 {{ "{:,}".format(r.price) }}원){% endif %}</dd>
+</dl>
+
+{% if r.status == "예약대기" %}
+<form method="post" action="/reservations/{{ r.id }}/pay" class="actions">
+  <label for="method">결제 방법</label>
+  <select id="method" name="method">
+    {% for m in methods %}<option>{{ m }}</option>{% endfor %}
+  </select>
+  <button type="submit">결제하고 확정 (모의)</button>
+</form>
+{% endif %}
+
+<div class="actions">
+  {% if r.status != "예약취소" %}
+  <form method="post" action="/reservations/{{ r.id }}/cancel">
+    <button class="danger" type="submit">예약 취소</button>
+  </form>
+  {% endif %}
+  <a href="/mypage">내 예약으로</a>
+</div>
+{% endblock %}

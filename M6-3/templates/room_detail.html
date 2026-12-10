@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block content %}
+<h1>{{ room.name }}</h1>
+<dl>
+  <dt>수용 인원</dt><dd>{{ room.capacity }}명</dd>
+  <dt>시간당 요금</dt><dd>{{ "{:,}".format(room.hourly_price) }}원</dd>
+  <dt>설명</dt><dd>{{ room.description or "설명 없음" }}</dd>
+</dl>
+
+<h2>예약하기</h2>
+<form method="post" action="/rooms/{{ room.id }}/reservations">
+  <label for="start_at">시작 시각</label>
+  <input id="start_at" name="start_at" type="datetime-local" required>
+  <label for="hours">이용 시간</label>
+  <input id="hours" name="hours" type="number" min="1" max="12" value="2" required>
+  <div class="actions"><button type="submit">예약 신청</button></div>
+</form>
+
+<h2>이 룸에 잡힌 예약</h2>
+{% for r in reservations %}
+<div class="card">
+  <span>{{ r.start_at.strftime("%Y-%m-%d %H:%M") }}부터 {{ r.hours }}시간 · {{ r.member_name }}</span>
+  <span class="status {{ r.status }}">{{ r.status }}</span>
+</div>
+{% else %}
+<p>아직 예약이 없습니다.</p>
+{% endfor %}
+
+<div class="actions">
+  <a href="/rooms/{{ room.id }}/edit">룸 수정</a>
+  <form method="post" action="/rooms/{{ room.id }}/delete">
+    <button class="danger" type="submit">룸 삭제</button>
+  </form>
+  <a href="/rooms">목록으로 돌아가기</a>
+</div>
+{% endblock %}

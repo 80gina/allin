@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}내 예약{% endblock %}
+{% block content %}
+<h1>{{ user.name }}님의 예약</h1>
+<p>아이디: {{ user.username }}</p>
+<p>
+  <a href="/mypage">전체</a>
+  {% for s in statuses %} · <a href="/mypage?status={{ s }}">{% if s == selected %}<strong>{{ s }}</strong>{% else %}{{ s }}{% endif %}</a>{% endfor %}
+</p>
+{% for r in reservations %}
+<div class="card">
+  <span><strong>{{ r.room_name }}</strong> · {{ r.start_at.strftime("%Y-%m-%d %H:%M") }} · {{ r.hours }}시간</span>
+  <span><span class="status {{ r.status }}">{{ r.status }}</span> <a href="/reservations/{{ r.id }}">상세</a></span>
+</div>
+{% else %}
+<p>해당하는 예약이 없습니다. <a href="/rooms">룸 예약하러 가기</a></p>
+{% endfor %}
+{% endblock %}
