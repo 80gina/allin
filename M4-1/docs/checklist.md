@@ -2,7 +2,9 @@
 
 실행 환경: Docker 컨테이너 `ubuntu:22.04`, 일반 계정 `student`
 
-> ✏️ **제출 전에 지울 안내:** 4번(삭제 실험)은 본인이 직접 실행한 출력입니다. 2, 5, 6번 출력은 AI가 이 컨테이너에서 실행해 얻은 것이니, `실습순서.md`를 따라 직접 다시 실행해 본인 출력으로 바꾸세요. ✏️ 표시한 설명은 초안이니 본인 말로 고치세요.
+> 2, 5, 6번 출력은 본인이 `student` 계정에서 [직접실행.sh](../직접실행.sh)를 실행해 얻은 출력 원문입니다(2026-12-13 04:37:25, 컨테이너 시각). 4번은 본인이 터미널에 직접 입력해 얻은 출력입니다.
+>
+> ✏️ 표시한 설명은 초안이니 본인 말로 고치세요.
 
 ## 1. 점검 표
 
@@ -16,18 +18,18 @@
 | 팀원의 읽기·쓰기 | `touch`, `echo >`, `cat` (devuser) | 성공 |
 | 팀원이 아닌 계정의 접근 | `ls`, `touch` (guestuser) | `Permission denied` |
 | 프로세스 실행 계정 | `ps -eo user:20,pid,args \| grep "sleep 300"` | `student`와 `root`로 나뉨 |
-| 남의 프로세스 종료 | `kill 654` (student) | `Operation not permitted` |
+| 남의 프로세스 종료 | `kill 47733` (student) | `Operation not permitted` |
 
 ## 2. 사용자와 그룹 (출력 원문)
 
 ```text
-student@8a7eb27d1918:/srv/practice$ whoami
+$ whoami
 student
-student@8a7eb27d1918:/srv/practice$ id devuser
+$ id devuser
 uid=1002(devuser) gid=1003(devuser) groups=1003(devuser),1001(devteam)
-student@8a7eb27d1918:/srv/practice$ id guestuser
+$ id guestuser
 uid=1003(guestuser) gid=1004(guestuser) groups=1004(guestuser)
-devuser@8a7eb27d1918:/srv/practice$ whoami
+$ sudo -u devuser whoami
 devuser
 ```
 
@@ -87,25 +89,22 @@ drwxr-xr-x 2 student student 4096 Dec 10 14:50 /srv/practice
 ## 5. 공유 디렉터리
 
 ```text
-root@8a7eb27d1918:/srv/practice# chgrp devteam /srv/practice/shared
-student@8a7eb27d1918:/srv/practice$ chmod 770 /srv/practice/shared
-student@8a7eb27d1918:/srv/practice$ ls -ld /srv/practice/shared
-drwxrwx--- 2 student devteam 4096 Dec 10 14:52 /srv/practice/shared
-devuser@8a7eb27d1918:/srv/practice$ touch /srv/practice/shared/memo.txt
-devuser@8a7eb27d1918:/srv/practice$ echo 'team memo' > /srv/practice/shared/memo.txt
-devuser@8a7eb27d1918:/srv/practice$ cat /srv/practice/shared/memo.txt
+$ sudo chgrp devteam /srv/practice/shared
+$ chmod 770 /srv/practice/shared
+$ ls -ld /srv/practice/shared
+drwxrwx--- 2 student devteam 4096 Dec 10 14:55 /srv/practice/shared
+$ sudo -u devuser touch /srv/practice/shared/memo.txt
+$ sudo -u devuser bash -c "echo 'team memo' > /srv/practice/shared/memo.txt"
+$ sudo -u devuser cat /srv/practice/shared/memo.txt
 team memo
-devuser@8a7eb27d1918:/srv/practice$ ls -l /srv/practice/shared
+$ sudo -u devuser ls -l /srv/practice/shared
 total 4
--rw-r--r-- 1 devuser devuser 10 Dec 10 14:55 memo.txt
-guestuser@8a7eb27d1918:/srv/practice$ ls /srv/practice/shared
+-rw-r--r-- 1 devuser devuser 10 Dec 13 04:37 memo.txt
+$ sudo -u guestuser ls /srv/practice/shared
 ls: cannot open directory '/srv/practice/shared': Permission denied
-guestuser@8a7eb27d1918:/srv/practice$ touch /srv/practice/shared/memo2.txt
+$ sudo -u guestuser touch /srv/practice/shared/memo2.txt
 touch: cannot touch '/srv/practice/shared/memo2.txt': Permission denied
-devuser@8a7eb27d1918:/srv/practice$ ls -l /srv/practice/shared
-total 4
--rw-r--r-- 1 devuser devuser 10 Dec 10 14:55 memo.txt
-guestuser@8a7eb27d1918:/srv/practice$ id
+$ sudo -u guestuser id
 uid=1003(guestuser) gid=1004(guestuser) groups=1004(guestuser)
 ```
 
@@ -114,17 +113,21 @@ uid=1003(guestuser) gid=1004(guestuser) groups=1004(guestuser)
 
 ## 6. 프로세스 실행 계정
 
-`sleep 300`을 student 계정과 root 계정으로 하나씩 띄운 뒤, student가 확인했다.
+`sleep 300`을 student 계정과 root 계정(`sudo`)으로 하나씩 띄운 뒤, student가 확인했다.
 
 ```text
-student$ ps -eo user:20,pid,args | grep "sleep 300"
-student                  648 sleep 300
-root                     654 sleep 300
-student$ kill 654
-bash: line 1: kill: (654) - Operation not permitted
-student$ ps -o user:20,pid,args -p 654
+$ sleep 300 > /dev/null 2>&1 &
+$ sudo sh -c 'sleep 300 > /dev/null 2>&1 &'
+$ ps -eo user:20,pid,args | grep '[s]leep 300'
+student                47729 sleep 300
+root                   47733 sleep 300
+$ kill 47733
+verify.sh: line 9: kill: (47733) - Operation not permitted
+$ ps -o user:20,pid,args -p 47733
 USER                     PID COMMAND
-root                     654 sleep 300
+root                   47733 sleep 300
+$ kill 47729
+$ sudo kill 47733
 ```
 
 ✏️ **두 프로세스의 차이, sudo를 써야 하는 범위:**

@@ -2,13 +2,22 @@
 {% block title %}룸 목록{% endblock %}
 {% block content %}
 <h1>스터디룸 목록</h1>
+<form method="get" action="/rooms">
+  <label for="q">이름이나 설명</label>
+  <input id="q" name="q" value="{{ q }}">
+  <label for="capacity">최소 인원</label>
+  <input id="capacity" name="capacity" inputmode="numeric" value="{{ capacity }}">
+  <label for="price">시간당 최대 요금</label>
+  <input id="price" name="price" inputmode="numeric" value="{{ price }}">
+  <div class="actions"><button type="submit">검색</button> <a href="/rooms">조건 지우기</a></div>
+</form>
 {% for room in rooms %}
 <div class="card">
   <span><strong>{{ room.name }}</strong> · {{ room.capacity }}명 · 시간당 {{ "{:,}".format(room.hourly_price) }}원</span>
   <a href="/rooms/{{ room.id }}">보고 예약하기</a>
 </div>
 {% else %}
-<p>아직 등록된 스터디룸이 없습니다.</p>
+<p>{% if q or capacity or price %}조건에 맞는 스터디룸이 없습니다.{% else %}아직 등록된 스터디룸이 없습니다.{% endif %}</p>
 {% endfor %}
 <div class="actions"><a class="button" href="/rooms/new">새 룸 등록</a></div>
 {% endblock %}

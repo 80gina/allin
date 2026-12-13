@@ -1,12 +1,22 @@
 """데이터 접근 담당. DB를 직접 다루는 코드는 여기에만 둔다."""
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from models.room import Room
 
 
-def find_all(db: Session) -> list[Room]:
-    return list(db.scalars(select(Room).order_by(Room.id)))
+def search(db: Session, keyword: str = "", min_capacity: int | None = None,
+           max_price: int | None = None) -> list[Room]:
+    """입력한 조건만 WHERE 에 더하는 동적 쿼리."""
+    query = select(Room)
+    if keyword:
+        query = query.where(or_(Room.name.contains(keyword, autoescape=True),
+                                Room.description.contains(keyword, autoescape=True)))
+    if min_capacity is not None:
+        query = query.where(Room.capacity >= min_capacity)
+    if max_price is not None:
+        query = query.where(Room.hourly_price <= max_price)
+    return list(db.scalars(query.order_by(Room.id)))
 
 
 def find_by_id(db: Session, room_id: int) -> Room | None:

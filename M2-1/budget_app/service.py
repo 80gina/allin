@@ -1,15 +1,18 @@
 """서비스: 가계부의 규칙. 화면 출력은 하지 않고 결과를 돌려준다."""
 from __future__ import annotations
 
+import calendar
 import csv
 import heapq
+import zipfile
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Iterator
 
 from budget_app.models import (AppError, Summary, Transaction, parse_amount, parse_category_name,
                                parse_date, parse_tags, parse_type)
-from budget_app.repository import BudgetStore, CategoryStore, TransactionRepository
+from budget_app.repository import BudgetStore, CategoryStore, RecurringStore, TransactionRepository
 
 CSV_COLUMNS = ["date", "type", "category", "amount", "memo", "tags"]
 REQUIRED_COLUMNS = ["date", "type", "category", "amount"]
@@ -51,6 +54,8 @@ class BudgetService:
         self.transactions = TransactionRepository(data_dir)
         self.categories = CategoryStore(data_dir)
         self.budgets = BudgetStore(data_dir)
+        self.recurring = RecurringStore(data_dir)
+        self.data_dir = data_dir
 
     # ----- 거래 -----
     def require_category(self, name: str) -> str:
@@ -134,7 +139,67 @@ class BudgetService:
         if used:
             raise AppError(f"사용 중인 카테고리라 삭제할 수 없습니다: {name} ({used}건)",
                            "update 로 그 거래의 카테고리를 바꾼 뒤 삭제하세요.")
+        if any(rule["category"] == name for rule in self.recurring.rules()):
+            raise AppError(f"반복 내역이 사용하는 카테고리라 삭제할 수 없습니다: {name}",
+                           "recurring remove 로 그 규칙을 먼저 지우세요.")
         self.categories.save([n for n in self.categories.names() if n != name])
+
+    # ----- 반복 내역 -----
+    def add_recurring(self, day: str, type_: str, category: str, amount: str, memo: str) -> dict:
+        if not (day.isdigit() and 1 <= int(day) <= 31):
+            raise AppError(f"날짜(일)는 1~31 이어야 합니다: '{day}'", "예: -day 25")
+        rules = self.recurring.rules()
+        number = max((int(rule["id"].split("-")[1]) for rule in rules), default=0) + 1
+        rule = {"id": f"R-{number:03d}", "day": int(day), "type": parse_type(type_),
+                "category": self.require_category(category), "amount": parse_amount(amount),
+                "memo": memo, "months": []}
+        self.recurring.save(rules + [rule])
+        return rule
+
+    def remove_recurring(self, rule_id: str) -> None:
+        rules = self.recurring.rules()
+        kept = [rule for rule in rules if rule["id"] != rule_id]
+        if len(kept) == len(rules):
+            raise AppError(f"없는 반복 규칙입니다: id={rule_id}", "recurring list 로 id를 확인하세요.")
+        self.recurring.save(kept)
+
+    def apply_recurring(self, month: str) -> tuple[list[Transaction], int]:
+        """그 달에 아직 만들지 않은 규칙만 거래로 만든다. (만든 거래, 건너뛴 규칙 수)"""
+        last_day = calendar.monthrange(int(month[:4]), int(month[5:]))[1]
+        number = self.transactions.next_number()
+        rules = self.recurring.rules()
+        created: list[Transaction] = []
+        skipped = 0
+        for rule in rules:
+            if month in rule["months"]:
+                skipped += 1
+                continue
+            day = min(rule["day"], last_day)     # 31일 규칙은 2월에 말일이 된다
+            created.append(Transaction(self._make_id(number), f"{month}-{day:02d}", rule["type"],
+                                       rule["category"], rule["amount"], rule["memo"], ["recurring"]))
+            rule["months"].append(month)
+            number += 1
+        if created:
+            self.transactions.append_many(created)
+            self.recurring.save(rules)
+        return created, skipped
+
+    # ----- 백업 -----
+    def backup(self) -> tuple[Path, int]:
+        """저장 파일을 시각이 붙은 zip 하나로 묶는다."""
+        folder = self.data_dir / "backups"
+        folder.mkdir(exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        target = folder / f"backup-{stamp}.zip"
+        number = 1
+        while target.exists():                   # 같은 초에 두 번 실행해도 덮어쓰지 않는다
+            number += 1
+            target = folder / f"backup-{stamp}-{number}.zip"
+        files = sorted(self.data_dir.glob("*.jsonl"))
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in files:
+                archive.write(path, path.name)
+        return target, len(files)
 
     # ----- 가져오기와 내보내기 -----
     def export_csv(self, out: Path, condition: Filter) -> int:

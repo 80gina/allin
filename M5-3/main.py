@@ -2,6 +2,7 @@
 import shlex
 
 import graph
+from diff import diff_lines
 from repository import BranchExists, Repository, UnknownBranch
 from sorting import merge_sort
 
@@ -53,7 +54,10 @@ class MiniGit:
             self.repo = Repository(args[0])
             return f"Initialized repository.\nCurrent branch: main\nCurrent user: {args[0]}"
 
-        if name not in ("BRANCH", "SWITCH", "COMMIT", "LOG", "PATH", "ANCESTORS", "SEARCH"):
+        if name == "DIFF":
+            return self.diff(args)
+
+        if name not in ("BRANCH", "SWITCH", "COMMIT", "LOG", "PATH", "ANCESTORS", "SEARCH", "MERGE"):
             return f"Unknown command: {words[0]}"
         if self.repo is None:
             return "Not initialized. Run: INIT <user_name>"
@@ -83,6 +87,15 @@ class MiniGit:
             c = repo.commit(args[0])
             return f"[{c.branch} {c.hash}] {c.message}"
 
+        if name == "MERGE":
+            if len(args) != 1:
+                return INVALID
+            try:
+                c = repo.merge(args[0])
+            except UnknownBranch:
+                return f"Unknown branch: {args[0]}"
+            return "Already up to date" if c is None else f"[{c.branch} {c.hash}] {c.message}"
+
         if name == "LOG":
             return self.log(args)
 
@@ -107,6 +120,19 @@ class MiniGit:
             return "\n".join(lines)
 
         return self.search(args)
+
+    def diff(self, args):
+        """DIFF <파일1> <파일2>. 저장소를 만들기 전에도 쓸 수 있다."""
+        if len(args) != 2:
+            return INVALID
+        texts = []
+        for path in args:
+            try:
+                with open(path, encoding="utf-8") as file:
+                    texts.append(file.read().splitlines())
+            except (OSError, UnicodeDecodeError):
+                return f"Cannot read file: {path}"
+        return "\n".join(diff_lines(texts[0], texts[1]))
 
     def log(self, args):
         """LOG 는 부모 먼저, --sort-by 옵션은 날짜나 작성자 순."""

@@ -42,8 +42,16 @@ def find_room(db: Session, room_id: int) -> Room:
     return room
 
 
-def list_rooms(db: Session) -> list[RoomView]:
-    return [RoomView.model_validate(room) for room in room_repository.find_all(db)]
+def _optional_number(text: str) -> int | None:
+    text = text.strip()
+    return int(text) if text.isascii() and text.isdigit() and len(text) <= 9 else None
+
+
+def list_rooms(db: Session, keyword: str = "", min_capacity: str = "", max_price: str = "") -> list[RoomView]:
+    """빈 칸이거나 숫자가 아닌 조건은 보지 않는다."""
+    rooms = room_repository.search(db, keyword.strip(), _optional_number(min_capacity),
+                                   _optional_number(max_price))
+    return [RoomView.model_validate(room) for room in rooms]
 
 
 def get_room(db: Session, room_id: int) -> RoomView:

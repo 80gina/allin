@@ -1,7 +1,7 @@
 # 수행 내역서: 내 서버에 아무나 못 들어오게 문단속하기
 
-> ⚠️ 제출 전에 지울 안내: 아래 출력은 AI(Claude)가 `docker exec -u root`로 들어간 셸에서 실행해 얻은 것입니다.
-> 과제는 일반 계정(student)에서 `sudo`로 직접 실행하라고 하므로, 본인이 다시 실행해 출력을 바꿔 넣으세요.
+> 설정 명령(설치, 계정 생성, 권한 설정)과 아래 첫 실행 출력은 AI(Claude)가 `docker exec -u root`로 들어간 셸에서 실행한 기록입니다.
+> 설정 결과는 본인이 일반 계정 `student`에서 `sudo`로 다시 확인했습니다: [student-run.md](student-run.md)
 
 실습 서버: Docker 컨테이너 `codyssey-linux` (Ubuntu 22.04.5, aarch64)
 설치한 패키지: openssh-server, ufw, acl, iproute2 (sudo, procps는 이미 있었음)

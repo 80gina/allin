@@ -48,3 +48,7 @@ python main.py
 | [docs/run.md](docs/run.md) | 실행 화면 |
 | [docs/verification-limit.md](docs/verification-limit.md) | 상한 유지 확인 |
 | [docs/verification-expire.md](docs/verification-expire.md) | 만료 규칙 확인 |
+
+## 보너스 과제
+
+LFU 비우기 정책 (`CONFIG SET maxmemory-policy lfu`): [docs/bonus-lfu.md](docs/bonus-lfu.md)

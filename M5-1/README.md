@@ -38,3 +38,7 @@ python main.py
 | [docs/verification.md](docs/verification.md) | 자료구조 동작 확인 기록 |
 
 최소 힙은 이 단계의 명령에서는 쓰지 않고, 다음 미션(만료 시간 처리)에서 씁니다.
+
+## 보너스 과제
+
+동적 배열, 덱, 이진 트리, 이진 탐색 트리: [docs/bonus.md](docs/bonus.md) (`python bonus_demo.py`)

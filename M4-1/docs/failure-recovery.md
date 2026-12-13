@@ -1,20 +1,22 @@
 # 권한 거부 3가지의 재현과 복구
 
-> ✏️ **제출 전에 지울 안내:** 아래 출력은 AI가 이 컨테이너에서 실행해 얻은 것입니다. `실습순서.md` 4단계를 직접 실행해 본인 출력으로 바꾸고, ✏️ 설명은 본인 말로 고치세요.
+> 본인이 `student` 계정에서 [직접실행.sh](../직접실행.sh)를 실행해 얻은 출력 원문입니다(2026-12-13 04:37:25, 컨테이너 시각). `verify.sh: line 9:`는 스크립트 안에서 실행해 붙은 표시입니다.
+>
+> ✏️ 표시한 설명은 초안이니 본인 말로 고치세요.
 
 모두 일반 계정 `student`로, `/srv/practice` 안에서 실행했습니다.
 
 ## 1. 읽기 거부
 
 ```text
-student@8a7eb27d1918:/srv/practice$ echo secret > note.txt
-student@8a7eb27d1918:/srv/practice$ chmod u-r note.txt
-student@8a7eb27d1918:/srv/practice$ cat note.txt
+$ echo secret > note.txt
+$ chmod u-r note.txt
+$ cat note.txt
 cat: note.txt: Permission denied
-student@8a7eb27d1918:/srv/practice$ ls -l note.txt
---w-r--r-- 1 student student 7 Dec 10 14:55 note.txt
-student@8a7eb27d1918:/srv/practice$ chmod u+r note.txt
-student@8a7eb27d1918:/srv/practice$ cat note.txt
+$ ls -l note.txt
+--w-r--r-- 1 student student 7 Dec 13 04:37 note.txt
+$ chmod u+r note.txt
+$ cat note.txt
 secret
 ```
 
@@ -25,14 +27,14 @@ secret
 ## 2. 실행 거부 (종료 코드 126)
 
 ```text
-student@8a7eb27d1918:/srv/practice$ chmod 644 run.sh
-student@8a7eb27d1918:/srv/practice$ ./run.sh; echo $?
-bash: line 1: ./run.sh: Permission denied
+$ chmod 644 run.sh
+$ ./run.sh; echo $?
+verify.sh: line 9: ./run.sh: Permission denied
 126
-student@8a7eb27d1918:/srv/practice$ ls -l run.sh
+$ ls -l run.sh
 -rw-r--r-- 1 student student 19 Dec 10 14:55 run.sh
-student@8a7eb27d1918:/srv/practice$ chmod u+x run.sh
-student@8a7eb27d1918:/srv/practice$ ./run.sh; echo $?
+$ chmod u+x run.sh
+$ ./run.sh; echo $?
 student
 0
 ```
@@ -46,14 +48,14 @@ student
 ## 3. 디렉터리 진입 거부
 
 ```text
-student@8a7eb27d1918:/srv/practice$ mkdir -p box
-student@8a7eb27d1918:/srv/practice$ chmod u-x box
-student@8a7eb27d1918:/srv/practice$ cd box
-bash: line 1: cd: box: Permission denied
-student@8a7eb27d1918:/srv/practice$ ls -ld box
+$ mkdir -p box
+$ chmod u-x box
+$ cd box
+verify.sh: line 9: cd: box: Permission denied
+$ ls -ld box
 drw-r-xr-x 2 student student 4096 Dec 10 14:55 box
-student@8a7eb27d1918:/srv/practice$ chmod u+x box
-student@8a7eb27d1918:/srv/practice$ cd box && pwd
+$ chmod u+x box
+$ cd box && pwd
 /srv/practice/box
 ```
 

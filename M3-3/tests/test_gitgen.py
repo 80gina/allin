@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from gitgen import format_rules, git_info, safety  # noqa: E402
+from gitgen import convention, format_rules, git_info, safety  # noqa: E402
 
 FAKE_KEY = "test-key-not-real"
 
@@ -157,6 +157,20 @@ class CliTest(unittest.TestCase):
 
 
 class RuleTest(unittest.TestCase):
+    def test_extra_secret_patterns(self):
+        text = "\n".join(["xoxb-1234567890-abcdefgh", "Authorization: Bearer abcdefghijklmnopqrstuvwxyz",
+                          "postgres://admin:fakepass@db.local/app", "900101-1234567"])
+        masked, count = safety.mask(text)
+        self.assertEqual(count, 4)
+        for secret in ("xoxb-", "abcdefghijklmnop", "fakepass", "1234567"):
+            self.assertNotIn(secret, masked)
+
+    def test_convention(self):
+        team = convention.load(ROOT / "convention.example.json")
+        self.assertIn("feat, fix, docs", convention.prompt_text(team))
+        self.assertEqual(convention.apply_prefix("feat: 추가", team), "[영드림] feat: 추가")
+        self.assertEqual(convention.apply_prefix("[영드림] fix: 수정", team), "[영드림] fix: 수정")
+
     def test_title_limits(self):
         title, _, notes = format_rules.commit_message("feat: " + "가" * 100, [])
         self.assertEqual(len(title), 72)

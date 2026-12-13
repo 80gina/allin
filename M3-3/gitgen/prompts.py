@@ -24,7 +24,7 @@ PR = """Pull Request 초안을 써라.
 - 확인 방법 (1개 이상)"""
 
 
-def build(command, files, diff, branch, reason=""):
+def build(command, files, diff, branch, reason="", team_rules=""):
     file_list = "\n".join(f"{state} {path}" for state, path in files[:50])
     parts = [
         COMMON,
@@ -34,4 +34,6 @@ def build(command, files, diff, branch, reason=""):
         f"[git status]\n{file_list}",
         f"[git diff]\n{diff or '(diff 없음: 새 파일은 위 목록을 참고)'}",
     ]
+    if team_rules:
+        parts.insert(2, team_rules)
     return "\n\n".join(parts)

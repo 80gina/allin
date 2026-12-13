@@ -2,7 +2,7 @@
 import hashlib
 from datetime import datetime
 
-from graph import Commit
+from graph import Commit, ancestors
 from search_index import SearchIndex
 
 
@@ -41,6 +41,25 @@ class Repository:
         timestamp = self.clock()
         new = Commit(self._new_hash(message, timestamp), message, self.user, timestamp,
                      [] if parent is None else [parent], self.head)
+        self.commits[new.hash] = new
+        self.branches[self.head] = new.hash
+        self.index.add(new)
+        return new
+
+    def merge(self, name):
+        """다른 브랜치를 지금 브랜치에 합친다. 부모가 둘인 커밋을 만든다. 합칠 것이 없으면 None."""
+        if name not in self.branches:
+            raise UnknownBranch(name)
+        mine = self.branches[self.head]
+        theirs = self.branches[name]
+        if theirs is None or theirs == mine:
+            return None
+        if mine is not None and theirs in [c.hash for c in ancestors(self.commits, mine)]:
+            return None
+        message = f"Merge branch '{name}' into {self.head}"
+        timestamp = self.clock()
+        parents = [theirs] if mine is None else [mine, theirs]
+        new = Commit(self._new_hash(message, timestamp), message, self.user, timestamp, parents, self.head)
         self.commits[new.hash] = new
         self.branches[self.head] = new.hash
         self.index.add(new)

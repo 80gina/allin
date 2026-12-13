@@ -37,3 +37,9 @@ echo '* * * * * /home/agent-admin/agent-app/bin/monitor.sh > /dev/null 2>&1' | s
 ## 점검 명령을 고른 이유
 
 [수행 내역서](docs/worklog.md)의 "직접 설명"에 적었습니다.
+
+## 보너스
+
+- `bin/report.sh`: 관제 로그의 평균·최대·최소·표본 수
+- `bin/log-retention.sh`: 7일 지난 로그 압축, 30일 지난 압축 파일 삭제
+- 실행 기록: [docs/bonus.md](docs/bonus.md)

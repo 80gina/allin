@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Callable, TypeVar
 
 from budget_app.decorators import handle_errors, measure_time, show_error
+from budget_app.formatter import table
 from budget_app.models import (AppError, Transaction, parse_amount, parse_date, parse_month,
                                parse_tags, parse_type)
 from budget_app.service import BudgetService, Filter
@@ -92,6 +93,20 @@ def build_parser() -> Parser:
     sub = command("delete", "거래 삭제")
     option(sub, "id", required=True, help="예: TX-000001")
 
+    sub = command("recurring", "반복 내역 (월급, 월세)")
+    recurring = sub.add_subparsers(dest="action", metavar="add|list|remove|apply", parser_class=Parser, required=True)
+    sub = command("add", "규칙 추가", recurring)
+    for name in ("day", "type", "category", "amount"):
+        option(sub, name, required=True, help=name)
+    option(sub, "memo", default="", help="메모")
+    command("list", "규칙 목록", recurring)
+    sub = command("remove", "규칙 삭제", recurring)
+    option(sub, "id", required=True, help="예: R-001")
+    sub = command("apply", "그 달의 거래 만들기", recurring)
+    option(sub, "month", required=True, help="YYYY-MM")
+
+    command("backup", "저장 파일 백업")
+
     sub = command("import", "CSV 가져오기")
     option(sub, "from", dest="source", required=True, help="CSV 파일")
 
@@ -122,8 +137,8 @@ def format_row(item: Transaction) -> str:
 def print_rows(items: list[Transaction]) -> None:
     if not items:
         print("데이터 없음")
-    for item in items:
-        print(format_row(item))
+    else:
+        print("\n".join(table(items)))
 
 
 def do_add(service: BudgetService) -> None:
@@ -213,6 +228,26 @@ def run(args: argparse.Namespace) -> int:
     elif name == "delete":
         service.delete(args.id)
         print(f"[삭제 완료] id={args.id}")
+    elif name == "recurring":
+        if args.action == "add":
+            rule = service.add_recurring(args.day, args.type, args.category, args.amount, args.memo)
+            print(f"[저장 완료] id={rule['id']}")
+        elif args.action == "list":
+            rules = service.recurring.rules()
+            if not rules:
+                print("데이터 없음")
+            for r in rules:
+                print(f"{r['id']} | 매월 {r['day']}일 | {r['type']} | {r['category']} | {r['amount']} | {r['memo']}")
+        elif args.action == "remove":
+            service.remove_recurring(args.id)
+            print(f"[삭제 완료] id={args.id}")
+        else:
+            created, skipped = service.apply_recurring(parse_month(args.month))
+            print_rows(created) if created else print("새로 만든 거래 없음")
+            print(f"[완료] created={len(created)}, skipped={skipped}")
+    elif name == "backup":
+        target, count = service.backup()
+        print(f"[완료] {target.as_posix()} ({count} files)")
     elif name == "import":
         count, skipped = service.import_csv(Path(args.source))
         for reason in skipped:

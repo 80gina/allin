@@ -37,6 +37,8 @@ def write_jsonl(path: Path, rows: Iterable[dict]) -> None:
         with temp.open("w", encoding="utf-8", newline="\n") as file:
             for row in rows:
                 file.write(json.dumps(row, ensure_ascii=False) + "\n")
+            file.flush()
+            os.fsync(file.fileno())      # 디스크에 실제로 쓴 뒤에 바꿔치기한다
         os.replace(temp, path)
     finally:
         if temp.exists():
@@ -128,3 +130,16 @@ class BudgetStore:
         budgets = {row["month"]: row["amount"] for row in read_jsonl(self.path)}
         budgets[month] = amount
         write_jsonl(self.path, ({"month": m, "amount": budgets[m]} for m in sorted(budgets)))
+
+
+class RecurringStore:
+    """recurring.jsonl. 매달 반복되는 내역의 규칙."""
+
+    def __init__(self, data_dir: Path) -> None:
+        self.path = data_dir / "recurring.jsonl"
+
+    def rules(self) -> list[dict]:
+        return list(read_jsonl(self.path))
+
+    def save(self, rules: list[dict]) -> None:
+        write_jsonl(self.path, rules)

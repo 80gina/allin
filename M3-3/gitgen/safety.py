@@ -18,6 +18,10 @@ PATTERNS = [
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"),               # GitHub
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),                       # AWS
     re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]+"),  # JWT
+    re.compile(r"\bxox[abprs]-[A-Za-z0-9\-]{10,}"),            # Slack
+    re.compile(r"(?i)(?<=bearer )[A-Za-z0-9._\-]{20,}"),        # Authorization: Bearer ...
+    re.compile(r"(?<=://)[^/\s:@\"']+:[^/\s@\"']+(?=@)"),         # 주소에 든 아이디:비밀번호
+    re.compile(r"\b\d{6}-[1-4]\d{6}\b"),                         # 주민등록번호
     re.compile(r"[\w.+\-]+@[\w\-]+\.[\w.\-]+"),                # 이메일
     re.compile(r"\b01[016789][-. ]?\d{3,4}[-. ]?\d{4}\b"),     # 휴대전화
 ]

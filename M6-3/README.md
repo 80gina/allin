@@ -57,6 +57,7 @@ python -m venv .venv
 | `/` | 공개 | 그대로 보임 |
 | `/login` | 공개 | 그대로 보임 |
 | `/logout` | 공개 | 홈으로 이동 |
+| `/signup`, `/auth/github`, `/auth/github/callback` | 공개 | 그대로 동작 |
 | `/rooms`, `/rooms/**` | 보호 | `/login`으로 이동 |
 | `/reservations/**` | 보호 | `/login`으로 이동 |
 | `/mypage` | 보호 | `/login`으로 이동 |
@@ -69,7 +70,9 @@ python -m venv .venv
 | --- | --- | --- |
 | GET, POST | `/login` | 로그인 |
 | POST | `/logout` | 로그아웃 |
-| GET | `/rooms` | 룸 목록 |
+| GET, POST | `/signup` | 회원가입 |
+| GET | `/auth/github`, `/auth/github/callback` | GitHub 로그인 (환경변수가 있을 때) |
+| GET | `/rooms` | 룸 목록 (`?q=회의&capacity=6&price=11000`으로 검색) |
 | GET, POST | `/rooms/new` | 룸 등록 |
 | GET | `/rooms/{번호}` | 룸 상세와 그 룸의 예약 목록 |
 | GET, POST | `/rooms/{번호}/edit` | 룸 수정 |
@@ -140,4 +143,9 @@ templates/       HTML 화면
 
 - 역할 구분이 없어 로그인한 회원은 누구나 룸을 등록·수정·삭제할 수 있습니다(과제 범위 밖).
 - 결제는 기록만 하는 모의 결제입니다. 취소해도 환불 처리는 없습니다.
-- 회원가입 화면은 없고 테스트 계정만 씁니다.
+- 누구나 회원가입할 수 있으므로, 공개 배포하면 모르는 사람도 룸을 바꿀 수 있습니다.
+- 로그인 시도 횟수 제한은 없습니다.
+
+## 보너스 과제
+
+전역 예외 처리, 룸 검색, GitHub 로그인, 회원가입, 배포 방법: [docs/bonus.md](docs/bonus.md)

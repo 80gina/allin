@@ -1,7 +1,7 @@
 # 수행 내역서: 컴퓨터가 알아서 자기 상태를 점검하게 만들기
 
-> ⚠️ 제출 전에 지울 안내: 아래 출력은 AI(Claude)가 `docker exec -u root`로 들어간 셸에서 실행해 얻은 것입니다.
-> 본인이 일반 계정에서 다시 실행해 출력을 바꿔 넣으세요.
+> 아래 출력은 AI(Claude)가 `docker exec -u root`로 들어간 셸에서 실행한 첫 기록입니다.
+> 배치, 정상 상태, 방화벽 비활성, 로그 누적, cron은 본인이 일반 계정 `student`에서 다시 실행했습니다: [student-run.md](student-run.md)
 
 실습 서버: Docker 컨테이너 `codyssey-linux` (Ubuntu 22.04.5, aarch64).
 앞 과제(문단속)에서 만든 계정·권한·앱을 그대로 썼기 때문에 `setup.sh`는 실행하지 않았고, `cron` 패키지만 추가했다.

@@ -8,6 +8,7 @@
   <input id="username" name="username" value="{{ username or '' }}" autocomplete="username" required>
   <label for="password">비밀번호</label>
   <input id="password" name="password" type="password" autocomplete="current-password" required>
-  <div class="actions"><button type="submit">로그인</button></div>
+  <div class="actions"><button type="submit">로그인</button> <a href="/signup">회원가입</a></div>
 </form>
+{% if github %}<div class="actions"><a class="button" href="/auth/github">GitHub 계정으로 로그인</a></div>{% endif %}
 {% endblock %}

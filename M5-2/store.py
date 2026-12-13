@@ -21,6 +21,7 @@ class Record:
         self.size = size          # 키와 값의 UTF-8 바이트 수 합
         self.node = node          # 사용 순서 목록에서의 내 자리. 이것이 있어 O(1)에 옮긴다
         self.expire_at = None     # 만료 시각. None이면 만료 없음
+        self.uses = 1             # 사용한 횟수(LFU에서 쓴다)
 
 
 class OutOfMemory(Exception):
@@ -40,6 +41,7 @@ class Store:
         self.used_memory = 0
         self.maxmemory = 0        # 0은 무제한
         self.evicted_keys = 0     # 상한 때문에 비운 키의 수 (만료로 지운 것은 세지 않는다)
+        self.policy = "lru"       # 비울 대상을 고르는 기준: "lru" 또는 "lfu"
 
     # ----- 만료 -----
     def purge_expired(self):
@@ -89,14 +91,16 @@ class Store:
             record.value = value
             record.size = size
             record.expire_at = None
+            record.uses += 1
             self.order.move_to_front(record.node)
-        self.evict()
+        self.evict(keep=key)
 
     def get(self, key):
         """값을 돌려주고 '방금 사용함'으로 표시한다. 없으면 None."""
         record = self.records.get(key)
         if record is None:
             return None
+        record.uses += 1
         self.order.move_to_front(record.node)
         return record.value
 
@@ -124,8 +128,29 @@ class Store:
         self.maxmemory = limit
         self.evict()
 
-    def evict(self):
-        """상한을 넘으면 가장 오래 쓰지 않은 키(목록의 맨 뒤)부터 지운다."""
+    def evict(self, keep=None):
+        """상한을 넘으면 정책이 고른 키부터 지운다. 흐름은 같고 고르는 기준만 다르다."""
         while self.maxmemory > 0 and self.used_memory > self.maxmemory:
-            self.delete(self.order.tail.value)
+            self.delete(self.victim(keep))
             self.evicted_keys += 1
+
+    def victim(self, keep):
+        """지울 키를 고른다.
+
+        LRU: 목록의 맨 뒤(가장 오래 쓰지 않은 키). O(1).
+        LFU: 사용 횟수가 가장 적은 키. 횟수가 같으면 더 오래 쓰지 않은 키. 목록을 훑으므로 O(n).
+             방금 저장한 키(keep)는 횟수가 1이라 바로 지워지지 않도록 뺀다.
+        """
+        if self.policy == "lru":
+            return self.order.tail.value
+        chosen = None
+        fewest = 0
+        node = self.order.tail
+        while node is not None:
+            if node.value != keep:
+                uses = self.records.get(node.value).uses
+                if chosen is None or uses < fewest:
+                    chosen = node.value
+                    fewest = uses
+            node = node.prev
+        return keep if chosen is None else chosen

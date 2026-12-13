@@ -28,8 +28,11 @@ def form_page(request: Request, title: str, action: str, form, errors=(), status
 
 
 @router.get("", response_class=HTMLResponse)
-def room_list(request: Request, db: Session = Depends(get_db)):
-    return page(request, "room_list.html", rooms=room_service.list_rooms(db))
+def room_list(request: Request, q: str = "", capacity: str = "", price: str = "",
+              db: Session = Depends(get_db)):
+    """?q=이름이나 설명 & capacity=최소 인원 & price=최대 요금"""
+    return page(request, "room_list.html", rooms=room_service.list_rooms(db, q, capacity, price),
+                q=q, capacity=capacity, price=price)
 
 
 @router.get("/new", response_class=HTMLResponse)

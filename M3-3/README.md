@@ -82,6 +82,15 @@ feat: 이름을 넣어 인사하는 기능 추가
 [INFO] 초안입니다. 읽어 보고 고친 뒤에 사용하세요.
 ```
 
+## 팀 규칙과 미리 보기 (보너스)
+
+| 옵션 | 하는 일 |
+| --- | --- |
+| `--convention convention.example.json` | 팀 커밋 규칙 적용 |
+| `--preview` | AI를 부르지 않고 보낼 내용만 보기 (키 필요 없음) |
+
+자세한 기록: [docs/bonus.md](docs/bonus.md)
+
 ## 오류와 빈 상태
 
 ```text

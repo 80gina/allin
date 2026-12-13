@@ -89,3 +89,7 @@ UTF-8, 첫 줄은 헤더입니다.
 
 ### 파일을 안전하게 고치는 방법
 수정과 삭제는 임시 파일에 전부 쓴 뒤 `os.replace`로 한 번에 바꿉니다. 쓰는 도중에 문제가 생겨도 원래 파일은 남습니다.
+
+## 보너스 과제
+
+`backup`, `recurring add/list/remove/apply`, 표 정렬, 저장 원자성: [docs/bonus.md](docs/bonus.md)

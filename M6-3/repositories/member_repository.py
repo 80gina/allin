@@ -9,5 +9,12 @@ def find_by_id(db: Session, member_id: int) -> Member | None:
     return db.get(Member, member_id)
 
 
+def add(db: Session, member: Member) -> Member:
+    db.add(member)
+    db.commit()
+    db.refresh(member)
+    return member
+
+
 def find_by_username(db: Session, username: str) -> Member | None:
     return db.scalar(select(Member).where(Member.username == username))

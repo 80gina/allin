@@ -108,6 +108,12 @@ def execute(store, words):
     elif name == "CONFIG":
         if args != 3:
             return wrong_arguments(command)
+        if words[1].upper() == "SET" and words[2].lower() == "maxmemory-policy":
+            policy = words[3].lower()
+            if policy != "lru" and policy != "lfu":
+                return "(error) ERR invalid maxmemory-policy"
+            store.policy = policy
+            return "OK"
         if words[1].upper() != "SET" or words[2].lower() != "maxmemory":
             return unknown(command)
         limit = parse_integer(words[3])
