@@ -43,3 +43,8 @@ echo '* * * * * /home/agent-admin/agent-app/bin/monitor.sh > /dev/null 2>&1' | s
 - `bin/report.sh`: 관제 로그의 평균·최대·최소·표본 수
 - `bin/log-retention.sh`: 7일 지난 로그 압축, 30일 지난 압축 파일 삭제
 - 실행 기록: [docs/bonus.md](docs/bonus.md)
+
+## 발표 자료
+
+- 발표자료: [docs/발표자료.md](docs/발표자료.md)
+- 시연 시나리오: [docs/시연시나리오.md](docs/시연시나리오.md)
