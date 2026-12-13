@@ -76,3 +76,8 @@ python run.py observe
 ## 보너스 과제
 
 인덱스 전후 실행 계획, 조인과 서브쿼리 비교: [bonus.md](bonus.md) (`python bonus.py`)
+
+## 발표 자료
+
+- 발표자료: [docs/발표자료.md](docs/발표자료.md)
+- 시연 시나리오: [docs/시연시나리오.md](docs/시연시나리오.md)
