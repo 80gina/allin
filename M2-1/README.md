@@ -29,6 +29,9 @@ python -m budget_app -help
 
 실행 화면은 [docs/run.md](docs/run.md)에 있습니다.
 
+- 발표자료: [docs/발표자료.md](docs/발표자료.md)
+- 시연 시나리오: [docs/시연시나리오.md](docs/시연시나리오.md)
+
 ## 정한 규칙
 
 - **수정(update)은 옵션 방식**입니다. 바꿀 항목만 `-date -type -category -amount -memo -tags`로 줍니다.
