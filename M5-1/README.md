@@ -42,3 +42,8 @@ python main.py
 ## 보너스 과제
 
 동적 배열, 덱, 이진 트리, 이진 탐색 트리: [docs/bonus.md](docs/bonus.md) (`python bonus_demo.py`)
+
+## 발표 자료
+
+- 발표자료: [docs/발표자료.md](docs/발표자료.md)
+- 시연 시나리오: [docs/시연시나리오.md](docs/시연시나리오.md)
